@@ -2,7 +2,7 @@ name: Cloud check in action
 on:
   workflow_dispatch:
   schedule:
-    - cron: 0 23 * * *
+    - cron: '10 16 * * *'
 
 concurrency:
   group: cloud-checkin
