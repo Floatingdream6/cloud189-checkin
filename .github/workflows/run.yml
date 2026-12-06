@@ -58,24 +58,25 @@ jobs:
           max_attempts: 3
           command: npm start | tee checkin_result.txt   # <--- 修改这一行
                
-      - name: 📱 发送详细 Server酱 通知
+      - name: 📱 发送详细 ShowDoc 通知
         if: always()
         env:
-          SENDKEY: ${{ secrets.SC_KEY }}
+          # 这里引用你刚才配置的 SHOWDOC_URL
+          PUSH_URL: ${{ secrets.SHOWDOC_URL }}
         run: |
-          # 关键修改：在最后加上了 awk '{print $0 "\n"}'，让每行之间强制空一行
+          # 1. 提取、美化日志并强制加上空行
           MSG=$(grep -E "开始执行|个人签到任务|执行完毕|个人容量" checkin_result.txt | \
                 sed 's/\[INFO\] //g' | \
                 sed -E 's/\[([0-9]{4}-[0-9]{2}-[0-9]{2})T([0-9]{2}:[0-9]{2}:[0-9]{2})\.[0-9]{3}\]/[\1 \2]/g' | \
                 sed -E 's/\*\*\*\*([0-9]+):/账号： ****\1 /g' | \
                 awk '{print $0 "\n"}')
           
-          # 兜底判断
+          # 2. 兜底判断
           if [ -z "$MSG" ]; then
             MSG="⚠️ 签到执行异常，请查看日志！"
           fi
           
-          # 动态生成 Title
+          # 3. 动态生成 Title (带容量)
           if grep -q "获得" checkin_result.txt; then
               SPACE_INFO=$(grep "获得" checkin_result.txt | sed -E 's/.*个人签到任务: (.*)/\1/')
               TITLE="☁️ 签到成功！${SPACE_INFO}"
@@ -85,11 +86,21 @@ jobs:
               TITLE="⚠️ 天翼云盘签到异常"
           fi
           
-          echo "===== 发送 Server酱 通知 ====="
-          # 发送请求
-          curl -s -X POST "https://sctapi.ftqq.com/${SENDKEY}.send" \
-               -d "title=${TITLE}" \
-               --data-urlencode "desp=${MSG}"
+          echo "===== 发送 ShowDoc 通知 ====="
+          
+          # 4. 核心：用 jq 构建 JSON 数据（完美处理多行换行符）
+          # ShowDoc 认的正文参数名是 content
+          JSON_PAYLOAD=$(jq -n \
+            --arg title "$TITLE" \
+            --arg content "$MSG" \
+            '{title: $title, content: $content}')
+            
+          # 5. 发送 POST 请求
+          curl -s -X POST "${PUSH_URL}" \
+               -H "Content-Type: application/json" \
+               -d "$JSON_PAYLOAD"
+          
+          echo "推送发送完毕！"
       
       - name: 🔑 Compute token hash
         if: always()
