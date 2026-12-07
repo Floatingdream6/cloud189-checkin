@@ -76,10 +76,10 @@ jobs:
             MSG="⚠️ 签到执行异常，请查看日志！"
           fi
           
-          # 3. 动态生成 Title (带容量)
+          # 3. 动态生成 Title
           if grep -q "获得" checkin_result.txt; then
               SPACE_INFO=$(grep "获得" checkin_result.txt | sed -E 's/.*个人签到任务: (.*)/\1/')
-              TITLE="☁️ 签到成功！${SPACE_INFO}"
+              TITLE="☁️ 天翼云盘签到成功！${SPACE_INFO}"
           elif grep -q "今日已签到" checkin_result.txt; then
               TITLE="☁️ 天翼云盘今日已签到"
           else
