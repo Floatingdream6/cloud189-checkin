@@ -1,0 +1,20 @@
+name: Trigger Cloud189 Checkin
+
+on:
+  schedule:
+    - cron: '10 16 * * *'
+  workflow_dispatch: # 保留手动触发，方便测试
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger the main checkin workflow
+        shell: bash
+        run: |
+          curl -L -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${{ secrets.PAT_FOR_DISPATCH }}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/repos/Floatingdream6/cloud189-checkin/actions/workflows/run.yml/dispatches \
+            -d '{"ref":"main"}'
