@@ -18,6 +18,8 @@ jobs:
 
       - name: 🔌 Check out code
         uses: actions/checkout@main
+        with:
+          fetch-depth: 0  # 关键：拉取完整的提交历史，而非仅最新1次
 
       - name: 🔨 Setup Node.js environment
         uses: actions/setup-node@main
